@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SeviHealth – Customer App</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #0EA5E9;
+    --primary-dark: #0284C7;
+    --primary-light: #E0F2FE;
+    --secondary: #10B981;
+    --secondary-light: #D1FAE5;
+    --accent: #F59E0B;
+    --danger: #EF4444;
+    --bg: #F0F9FF;
+    --card: #FFFFFF;
+    --text: #0F172A;
+    --text2: #475569;
+    --text3: #94A3B8;
+    --border: #E2E8F0;
+    --shadow: 0 4px 24px rgba(14,165,233,0.10);
+    --radius: 18px;
+    --radius-sm: 10px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Nunito',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+  .app { max-width:420px; margin:0 auto; min-height:100vh; background:var(--bg); position:relative; padding-bottom:80px; }
+
+  /* Header */
+  .header { background:linear-gradient(135deg,#0EA5E9 0%,#0284C7 60%,#0369A1 100%); padding:22px 20px 30px; position:relative; overflow:hidden; }
+  .header::after { content:''; position:absolute; right:-30px; top:-30px; width:140px; height:140px; border-radius:50%; background:rgba(255,255,255,0.08); }
+  .header-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .logo { color:#fff; font-family:'Poppins',sans-serif; font-size:22px; font-weight:700; letter-spacing:-0.5px; }
+  .logo span { color:#BAE6FD; }
+  .notif-btn { background:rgba(255,255,255,0.18); border:none; border-radius:50%; width:38px; height:38px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:#fff; font-size:18px; }
+  .welcome { color:#BAE6FD; font-size:13px; font-weight:500; }
+  .user-name { color:#fff; font-size:20px; font-weight:700; margin-top:2px; }
+
+  /* Search */
+  .search-bar { margin:16px 20px 0; background:#fff; border-radius:14px; display:flex; align-items:center; padding:10px 14px; gap:10px; box-shadow:0 2px 12px rgba(0,0,0,0.08); }
+  .search-bar input { border:none; outline:none; flex:1; font-family:'Nunito',sans-serif; font-size:14px; color:var(--text); background:transparent; }
+  .search-bar input::placeholder { color:var(--text3); }
+  .search-icon { color:var(--primary); font-size:18px; }
+
+  /* Sections */
+  .section { padding:22px 20px 0; }
+  .section-title { font-size:16px; font-weight:700; color:var(--text); margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; }
+  .section-title a { font-size:12px; font-weight:600; color:var(--primary); text-decoration:none; }
+
+  /* Service Cards */
+  .services-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .service-card { background:var(--card); border-radius:var(--radius-sm); padding:14px 10px; text-align:center; cursor:pointer; transition:all 0.2s; border:2px solid transparent; box-shadow:0 2px 8px rgba(0,0,0,0.05); }
+  .service-card:hover,.service-card.active { border-color:var(--primary); transform:translateY(-2px); box-shadow:var(--shadow); }
+  .service-icon { font-size:28px; margin-bottom:6px; }
+  .service-name { font-size:11px; font-weight:700; color:var(--text); line-height:1.3; }
+
+  /* Featured nurses */
+  .nurses-scroll { display:flex; gap:14px; overflow-x:auto; padding-bottom:8px; scrollbar-width:none; }
+  .nurses-scroll::-webkit-scrollbar { display:none; }
+  .nurse-card { background:var(--card); border-radius:var(--radius); padding:16px; min-width:160px; box-shadow:var(--shadow); cursor:pointer; transition:transform 0.2s; flex-shrink:0; }
+  .nurse-card:hover { transform:translateY(-3px); }
+  .nurse-avatar { width:56px; height:56px; border-radius:50%; margin:0 auto 10px; object-fit:cover; background:linear-gradient(135deg,#0EA5E9,#10B981); display:flex; align-items:center; justify-content:center; color:#fff; font-size:20px; font-weight:700; }
+  .nurse-name { font-size:14px; font-weight:700; text-align:center; color:var(--text); }
+  .nurse-spec { font-size:11px; color:var(--text2); text-align:center; margin:3px 0 6px; }
+  .nurse-rating { display:flex; align-items:center; justify-content:center; gap:4px; font-size:12px; font-weight:600; color:var(--accent); }
+  .nurse-badge { display:inline-block; background:var(--secondary-light); color:#059669; font-size:10px; font-weight:700; padding:2px 8px; border-radius:20px; margin:6px auto 0; text-align:center; }
+
+  /* Book button */
+  .book-btn { background:linear-gradient(90deg,var(--primary),var(--primary-dark)); color:#fff; border:none; border-radius:10px; padding:8px 16px; font-family:'Nunito',sans-serif; font-size:12px; font-weight:700; cursor:pointer; width:100%; margin-top:10px; display:flex; align-items:center; justify-content:center; gap:6px; transition:opacity 0.2s; }
+  .book-btn:hover { opacity:0.88; }
+
+  /* Whatsapp CTA */
+  .whatsapp-cta { margin:22px 20px 0; background:linear-gradient(135deg,#25D366,#128C7E); border-radius:var(--radius); padding:18px 20px; display:flex; align-items:center; gap:16px; cursor:pointer; box-shadow:0 4px 16px rgba(37,211,102,0.25); }
+  .whatsapp-icon { font-size:36px; flex-shrink:0; }
+  .whatsapp-text h3 { color:#fff; font-size:15px; font-weight:700; }
+  .whatsapp-text p { color:#D1FAE5; font-size:12px; margin-top:2px; }
+
+  /* Active Booking Banner */
+  .active-booking { margin:0 20px; background:linear-gradient(135deg,#FEF3C7,#FDE68A); border-radius:var(--radius-sm); padding:14px 16px; display:flex; align-items:center; gap:12px; border-left:4px solid var(--accent); }
+  .ab-icon { font-size:24px; }
+  .ab-text h4 { font-size:13px; font-weight:700; color:#92400E; }
+  .ab-text p { font-size:11px; color:#B45309; margin-top:2px; }
+
+  /* Bottom Nav */
+  .bottom-nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:420px; background:#fff; border-top:1px solid var(--border); display:flex; justify-content:space-around; padding:10px 0 16px; z-index:100; box-shadow:0 -4px 20px rgba(0,0,0,0.06); }
+  .nav-item { display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; padding:0 12px; }
+  .nav-icon { font-size:22px; color:var(--text3); transition:color 0.2s; }
+  .nav-label { font-size:10px; font-weight:600; color:var(--text3); }
+  .nav-item.active .nav-icon,.nav-item.active .nav-label { color:var(--primary); }
+
+  /* Modal */
+  .modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:200; align-items:flex-end; justify-content:center; }
+  .modal-bg.show { display:flex; }
+  .modal { background:#fff; border-radius:24px 24px 0 0; width:100%; max-width:420px; padding:24px; max-height:85vh; overflow-y:auto; }
+  .modal-handle { width:40px; height:4px; background:#E2E8F0; border-radius:2px; margin:0 auto 20px; }
+  .modal h2 { font-size:18px; font-weight:700; margin-bottom:4px; }
+  .modal-sub { font-size:13px; color:var(--text2); margin-bottom:20px; }
+  .form-group { margin-bottom:16px; }
+  .form-group label { font-size:13px; font-weight:600; color:var(--text2); display:block; margin-bottom:6px; }
+  .form-group input,.form-group select,.form-group textarea { width:100%; border:1.5px solid var(--border); border-radius:10px; padding:11px 14px; font-family:'Nunito',sans-serif; font-size:14px; color:var(--text); outline:none; transition:border-color 0.2s; background:#fff; }
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus { border-color:var(--primary); }
+  .form-group textarea { resize:none; height:80px; }
+  .submit-btn { background:linear-gradient(90deg,#0EA5E9,#0284C7); color:#fff; border:none; border-radius:12px; padding:14px; font-family:'Nunito',sans-serif; font-size:15px; font-weight:700; cursor:pointer; width:100%; margin-top:8px; }
+  .submit-btn:hover { opacity:0.9; }
+  .close-btn { position:absolute; top:16px; right:16px; background:var(--border); border:none; border-radius:50%; width:32px; height:32px; cursor:pointer; font-size:16px; display:flex; align-items:center; justify-content:center; }
+
+  /* Auth screen */
+  .auth-screen { min-height:100vh; background:linear-gradient(160deg,#0EA5E9 0%,#0369A1 40%,#1E293B 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:32px 24px; }
+  .auth-logo { font-family:'Poppins',sans-serif; font-size:32px; font-weight:800; color:#fff; margin-bottom:4px; }
+  .auth-logo span { color:#BAE6FD; }
+  .auth-tagline { color:#BAE6FD; font-size:14px; margin-bottom:36px; }
+  .auth-card { background:#fff; border-radius:24px; padding:28px 24px; width:100%; max-width:380px; box-shadow:0 20px 60px rgba(0,0,0,0.2); }
+  .auth-card h2 { font-size:20px; font-weight:700; margin-bottom:4px; }
+  .auth-card p { font-size:13px; color:var(--text2); margin-bottom:24px; }
+  .tab-switcher { display:flex; background:var(--bg); border-radius:10px; padding:4px; margin-bottom:20px; }
+  .tab-btn { flex:1; padding:8px; border:none; background:transparent; border-radius:8px; font-family:'Nunito',sans-serif; font-size:13px; font-weight:600; cursor:pointer; color:var(--text2); transition:all 0.2s; }
+  .tab-btn.active { background:#fff; color:var(--primary); box-shadow:0 2px 8px rgba(0,0,0,0.1); }
+  .social-btn { display:flex; align-items:center; justify-content:center; gap:8px; border:1.5px solid var(--border); border-radius:10px; padding:11px; font-family:'Nunito',sans-serif; font-size:13px; font-weight:600; cursor:pointer; background:#fff; color:var(--text); margin-top:12px; width:100%; transition:all 0.2s; }
+  .social-btn:hover { background:var(--bg); }
+  .divider { text-align:center; margin:16px 0; color:var(--text3); font-size:12px; position:relative; }
+  .divider::before,.divider::after { content:''; position:absolute; top:50%; width:40%; height:1px; background:var(--border); }
+  .divider::before { left:0; } .divider::after { right:0; }
+  .success-toast { position:fixed; top:20px; left:50%; transform:translateX(-50%); background:#10B981; color:#fff; padding:12px 24px; border-radius:12px; font-size:14px; font-weight:600; z-index:300; animation:slideDown 0.3s ease; box-shadow:0 4px 20px rgba(16,185,129,0.3); }
+  @keyframes slideDown { from{transform:translateX(-50%) translateY(-20px);opacity:0} to{transform:translateX(-50%) translateY(0);opacity:1} }
+
+  /* Booking history */
+  .booking-item { background:var(--card); border-radius:var(--radius-sm); padding:14px; margin-bottom:12px; box-shadow:0 2px 8px rgba(0,0,0,0.05); display:flex; align-items:center; gap:14px; }
+  .bi-avatar { width:46px; height:46px; border-radius:50%; background:linear-gradient(135deg,#0EA5E9,#10B981); display:flex; align-items:center; justify-content:center; color:#fff; font-size:18px; font-weight:700; flex-shrink:0; }
+  .bi-info { flex:1; }
+  .bi-name { font-size:14px; font-weight:700; }
+  .bi-service { font-size:12px; color:var(--text2); }
+  .bi-date { font-size:11px; color:var(--text3); margin-top:3px; }
+  .status-badge { font-size:10px; font-weight:700; padding:4px 10px; border-radius:20px; }
+  .status-completed { background:var(--secondary-light); color:#059669; }
+  .status-pending { background:#FEF3C7; color:#D97706; }
+  .status-active { background:#DBEAFE; color:#1D4ED8; }
+</style>
+</head>
+<body>
+
+<div id="auth-view" class="auth-screen">
+  <div class="auth-logo">Sevi<span>Health</span></div>
+  <p class="auth-tagline">🏥 Ghar par professional nursing seva</p>
+  <div class="auth-card">
+    <h2>Customer Login</h2>
+    <p>Apna account login karein ya naya banayein</p>
+    <div class="tab-switcher">
+      <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+      <button class="tab-btn" onclick="switchTab('signup')">Sign Up</button>
+    </div>
+    <div id="login-form">
+      <div class="form-group">
+        <label>Mobile Number</label>
+        <input type="tel" placeholder="+91 98765 43210" id="login-phone">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" placeholder="••••••••" id="login-pass">
+      </div>
+      <button class="submit-btn" onclick="doLogin()">🔐 Login Karein</button>
+      <div class="divider">ya</div>
+      <button class="social-btn" onclick="doLogin()">📱 OTP se Login Karein</button>
+    </div>
+    <div id="signup-form" style="display:none;">
+      <div class="form-group">
+        <label>Poora Naam</label>
+        <input type="text" placeholder="Ramesh Kumar" id="signup-name">
+      </div>
+      <div class="form-group">
+        <label>Mobile Number</label>
+        <input type="tel" placeholder="+91 98765 43210" id="signup-phone">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" placeholder="Minimum 6 characters" id="signup-pass">
+      </div>
+      <div class="form-group">
+        <label>City</label>
+        <input type="text" placeholder="Dehradun, Uttarakhand" id="signup-city">
+      </div>
+      <button class="submit-btn" onclick="doSignup()">✅ Account Banayein</button>
+    </div>
+  </div>
+</div>
+
+<div id="main-app" class="app" style="display:none;">
+
+  <div class="header">
+    <div class="header-top">
+      <div class="logo">Sevi<span>Health</span></div>
+      <button class="notif-btn" onclick="showNotif()">🔔</button>
+    </div>
+    <div class="welcome">Namaste,</div>
+    <div class="user-name" id="display-name">Ramesh Kumar 👋</div>
+  </div>
+
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input type="text" placeholder="Nurse ya service search karein...">
+  </div>
+
+  <!-- Active Booking -->
+  <div style="padding:16px 20px 0;" id="active-booking-div" style="display:none;">
+    <div class="active-booking">
+      <div class="ab-icon">⏳</div>
+      <div class="ab-text">
+        <h4>Aapki booking pending hai</h4>
+        <p>Nurse approve hone ka wait karein</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Services -->
+  <div class="section">
+    <div class="section-title">Hamari Services <a href="#">Sab Dekhein →</a></div>
+    <div class="services-grid">
+      <div class="service-card" onclick="openBookingModal('Post-Surgery Care')">
+        <div class="service-icon">🏥</div>
+        <div class="service-name">Surgery ke Baad Dekhbhal</div>
+      </div>
+      <div class="service-card" onclick="openBookingModal('Elder Care')">
+        <div class="service-icon">👴</div>
+        <div class="service-name">Buzurg Dekhbhal</div>
+      </div>
+      <div class="service-card" onclick="openBookingModal('Baby Care')">
+        <div class="service-icon">👶</div>
+        <div class="service-name">Shishu Dekhbhal</div>
+      </div>
+      <div class="service-card" onclick="openBookingModal('IV Therapy')">
+        <div class="service-icon">💉</div>
+        <div class="service-name">IV Drip / Injection</div>
+      </div>
+      <div class="service-card" onclick="openBookingModal('Wound Dressing')">
+        <div class="service-icon">🩹</div>
+        <div class="service-name">Wound Dressing</div>
+      </div>
+      <div class="service-card" onclick="openBookingModal('Physiotherapy')">
+        <div class="service-icon">🦽</div>
+        <div class="service-name">Physiotherapy</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp CTA -->
+  <div class="whatsapp-cta" onclick="openWhatsApp()">
+    <div class="whatsapp-icon">💬</div>
+    <div class="whatsapp-text">
+      <h3>WhatsApp par baat karein</h3>
+      <p>Humse seedha chat karein – 24/7 available</p>
+    </div>
+  </div>
+
+  <!-- Featured Nurses -->
+  <div class="section">
+    <div class="section-title">Top Nurses <a href="#" onclick="showAllNurses()">Sab Dekhein →</a></div>
+    <div class="nurses-scroll" id="nurses-list"></div>
+  </div>
+
+  <!-- Booking History -->
+  <div class="section">
+    <div class="section-title">Aapki Bookings</div>
+    <div id="booking-history"></div>
+  </div>
+
+</div>
+
+<!-- Booking Modal -->
+<div class="modal-bg" id="booking-modal" onclick="closeModal(event)">
+  <div class="modal" style="position:relative;">
+    <button class="close-btn" onclick="closeBookingModal()">✕</button>
+    <div class="modal-handle"></div>
+    <h2>Service Book Karein</h2>
+    <p class="modal-sub" id="modal-service-name">Post-Surgery Care</p>
+    <div class="form-group">
+      <label>Patient ka Naam</label>
+      <input type="text" id="patient-name" placeholder="Ramesh Kumar">
+    </div>
+    <div class="form-group">
+      <label>Address</label>
+      <textarea id="patient-address" placeholder="Ghar ka poora address likhein..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Service Date</label>
+      <input type="date" id="service-date">
+    </div>
+    <div class="form-group">
+      <label>Nurse Prefer Karein (optional)</label>
+      <select id="preferred-nurse">
+        <option value="">-- Koi bhi available nurse --</option>
+        <option>Priya Sharma – Elder Care</option>
+        <option>Sunita Devi – Baby Care</option>
+        <option>Meena Rawat – Surgery</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Special Notes</label>
+      <textarea id="special-notes" placeholder="Koi khaas zaroorat ya bimari ki jankari..."></textarea>
+    </div>
+    <button class="submit-btn" onclick="submitBooking()">📋 Booking Confirm Karein</button>
+    <button class="social-btn" onclick="openWhatsApp()" style="margin-top:10px;">💬 WhatsApp par Book Karein</button>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<!-- Bottom Nav -->
+<div class="bottom-nav" id="bottom-nav" style="display:none;">
+  <div class="nav-item active" onclick="showTab('home')">
+    <div class="nav-icon">🏠</div>
+    <div class="nav-label">Home</div>
+  </div>
+  <div class="nav-item" onclick="showTab('bookings')">
+    <div class="nav-icon">📋</div>
+    <div class="nav-label">Bookings</div>
+  </div>
+  <div class="nav-item" onclick="openWhatsApp()">
+    <div class="nav-icon">💬</div>
+    <div class="nav-label">WhatsApp</div>
+  </div>
+  <div class="nav-item" onclick="showTab('profile')">
+    <div class="nav-icon">👤</div>
+    <div class="nav-label">Profile</div>
+  </div>
+</div>
+
+<script>
+const WHATSAPP_NUMBER = "918532064016"; // <-- Yahan apna WhatsApp number daalo
+const DB_KEY = "sevihealth_db";
+
+function getDB() {
+  try { return JSON.parse(localStorage.getItem(DB_KEY)) || {users:[],nurses:[],bookings:[],admins:[]}; }
+  catch(e) { return {users:[],nurses:[],bookings:[],admins:[]}; }
+}
+function saveDB(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+function initDB() {
+  let db = getDB();
+  if (!db.nurses || db.nurses.length === 0) {
+    db.nurses = [
+      {id:'n1',name:'Priya Sharma',spec:'Elder Care Specialist',rating:4.9,exp:'5 saal',approved:true,initials:'PS',color:'#0EA5E9'},
+      {id:'n2',name:'Sunita Devi',spec:'Baby & Maternity Care',rating:4.8,exp:'3 saal',approved:true,initials:'SD',color:'#10B981'},
+      {id:'n3',name:'Meena Rawat',spec:'Post-Surgery Care',rating:4.7,exp:'6 saal',approved:true,initials:'MR',color:'#F59E0B'},
+      {id:'n4',name:'Anita Bisht',spec:'IV Therapy Expert',rating:4.6,exp:'4 saal',approved:true,initials:'AB',color:'#8B5CF6'},
+    ];
+    saveDB(db);
+  }
+}
+initDB();
+
+function switchTab(t) {
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===(t==='login'?0:1)));
+  document.getElementById('login-form').style.display = t==='login'?'block':'none';
+  document.getElementById('signup-form').style.display = t==='signup'?'block':'none';
+}
+
+function doLogin() {
+  const phone = document.getElementById('login-phone').value || '9876543210';
+  const db = getDB();
+  let user = db.users.find(u=>u.phone===phone);
+  if (!user) {
+    user = {id:'u'+Date.now(),name:'Customer Ji',phone,city:'Dehradun'};
+    db.users.push(user);
+    saveDB(db);
+  }
+  localStorage.setItem('current_customer', JSON.stringify(user));
+  showApp(user);
+}
+function doSignup() {
+  const name = document.getElementById('signup-name').value || 'Naya Customer';
+  const phone = document.getElementById('signup-phone').value || '9876543210';
+  const city = document.getElementById('signup-city').value || 'Dehradun';
+  const db = getDB();
+  const user = {id:'u'+Date.now(),name,phone,city};
+  db.users.push(user);
+  saveDB(db);
+  localStorage.setItem('current_customer', JSON.stringify(user));
+  showToast('✅ Account ban gaya! Welcome, '+name);
+  setTimeout(()=>showApp(user),800);
+}
+function showApp(user) {
+  document.getElementById('auth-view').style.display='none';
+  document.getElementById('main-app').style.display='block';
+  document.getElementById('bottom-nav').style.display='flex';
+  document.getElementById('display-name').textContent = user.name+' 👋';
+  loadNurses();
+  loadBookings(user.id);
+}
+
+function loadNurses() {
+  const db = getDB();
+  const cont = document.getElementById('nurses-list');
+  cont.innerHTML = '';
+  db.nurses.filter(n=>n.approved).forEach(n=>{
+    cont.innerHTML += `<div class="nurse-card">
+      <div class="nurse-avatar" style="background:linear-gradient(135deg,${n.color},#0369A1)">${n.initials}</div>
+      <div class="nurse-name">${n.name}</div>
+      <div class="nurse-spec">${n.spec}</div>
+      <div class="nurse-rating">⭐ ${n.rating} · ${n.exp}</div>
+      <div class="nurse-badge">✅ Verified</div>
+      <button class="book-btn" onclick="openBookingModal('${n.spec}','${n.name}')">📋 Book Now</button>
+    </div>`;
+  });
+}
+
+function loadBookings(uid) {
+  const db = getDB();
+  const cont = document.getElementById('booking-history');
+  const myBookings = db.bookings.filter(b=>b.userId===uid);
+  if (myBookings.length===0) {
+    cont.innerHTML = '<p style="color:#94A3B8;font-size:13px;text-align:center;padding:20px 0;">Abhi koi booking nahi hai. Pehli booking karein! 🏥</p>';
+    return;
+  }
+  cont.innerHTML = myBookings.map(b=>`
+    <div class="booking-item">
+      <div class="bi-avatar">${b.service.charAt(0)}</div>
+      <div class="bi-info">
+        <div class="bi-name">${b.service}</div>
+        <div class="bi-service">Patient: ${b.patientName}</div>
+        <div class="bi-date">📅 ${b.date} · Nurse: ${b.nurse||'Assign hogi'}</div>
+      </div>
+      <span class="status-badge status-${b.status==='completed'?'completed':b.status==='active'?'active':'pending'}">${b.status==='completed'?'✅ Done':b.status==='active'?'🔵 Active':'⏳ Pending'}</span>
+    </div>`).join('');
+  if(myBookings.some(b=>b.status==='pending')) {
+    document.getElementById('active-booking-div').style.display='block';
+  }
+}
+
+let currentService='', currentNurse='';
+function openBookingModal(service, nurse='') {
+  currentService=service; currentNurse=nurse;
+  document.getElementById('modal-service-name').textContent = service;
+  if(nurse) document.getElementById('preferred-nurse').value=nurse+' – '+service;
+  document.getElementById('service-date').valueAsDate=new Date();
+  document.getElementById('booking-modal').classList.add('show');
+}
+function closeBookingModal() { document.getElementById('booking-modal').classList.remove('show'); }
+function closeModal(e) { if(e.target===document.getElementById('booking-modal')) closeBookingModal(); }
+
+function submitBooking() {
+  const user = JSON.parse(localStorage.getItem('current_customer')||'{}');
+  if(!user.id){showToast('❌ Pehle login karein!');return;}
+  const db=getDB();
+  const booking = {
+    id:'b'+Date.now(), userId:user.id, service:currentService,
+    patientName:document.getElementById('patient-name').value||user.name,
+    address:document.getElementById('patient-address').value,
+    date:document.getElementById('service-date').value||(new Date().toISOString().split('T')[0]),
+    nurse:currentNurse, notes:document.getElementById('special-notes').value,
+    status:'pending', createdAt:new Date().toISOString()
+  };
+ db.bookings.push(booking);
+  saveDB(db);
+  closeBookingModal();
+  showToast('🎉 Booking ho gayi! Nurse jald confirm karegi.');
+  loadBookings(user.id);
+}
+
+function openWhatsApp() {
+  const user = JSON.parse(localStorage.getItem('current_customer')||'{}');
+  const msg = `Namaste! Main ${user.name||'customer'} SeviHealth se nurse booking ke liye baat karna chahta/chahti hun. Kripya madad karein.`;
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`,'_blank');
+}
+function showToast(msg) {
+  const t=document.createElement('div');
+  t.className='success-toast'; t.textContent=msg;
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+function showNotif() { showToast('🔔 Koi naya notification nahi hai'); }
+
+// Auto-login if session exists
+window.onload=()=>{
+  const u=localStorage.getItem('current_customer');
+  if(u){try{showApp(JSON.parse(u));}catch(e){}}
+}
+</script>
+</body>
+</html>
